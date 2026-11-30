@@ -1,0 +1,11 @@
+
+# --- OS & IDEs ---
+.vscode/
+
+
+# --- Python & Virtual Environments ---
+__pycache__/
+.venv/
+.pytest_cache/
+.python-version
+pyproject.toml
