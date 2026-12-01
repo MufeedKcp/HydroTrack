@@ -17,7 +17,6 @@ pd.set_option("display.max_colwidth", None)
 config = {
     "stations": ["STN001", 'STN002'],
     "flood_threshold": 6000,
-    "publish_url": "",
     "retry_count": 2,
     "timeout_seconds": 5
 }
@@ -123,3 +122,48 @@ def determine_update_range(existing: pd.DataFrame) -> Tuple[bool, Optional[str]]
     next_day = (last_day + pd.Timedelta(days=1))
     print(f"\nWill retrieve data starting from: {next_day}")
     return True, next_day.isoformat()
+
+
+requests.get("https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab",
+             params={"code_entite": "F700000109", "size": 20000})
+
+
+def generate_mock_api_data(station_code: str, start_date: str, num_days: int = 10) -> List[Dict]:
+    """Generate realistic mock API data for demonstration.
+
+    Simulates what HubEau API would return: list of observation dicts.
+    """
+    start = pd.to_datetime(start_date).date()
+    records = []
+
+    validation_statuses = ["Donnée validée", "Donnée brute", "Donnée pré-validée"]
+    qualities = ["Bonne", "Non qualifiée", "Douteuse"]
+    methods = ["Mesurée", "Calculée", "Expertisée"]
+
+    for i in range(num_days):
+        obs_date = start + timedelta(days=i)
+        base_level = 5500 + int(station_code[-2:])
+        noise = random.randint(-200, 200)
+        water_level = base_level + noise
+
+        record = {
+            "code_site": "mock_" + station_code[1:],
+            "code_station": "mock_" + station_code,
+            "date_obs_elab": obs_date.isoformat(),
+            "resultat_obs_elab": water_level,
+            "date_prod": (obs_date + timedelta(days=1)).isoformat(),
+            "code_statut": "1",
+            "libelle_statut": random.choice(validation_statuses),
+            "code_methode": "1",
+            "libelle_methode": random.choice(methods),
+            "code_qualification": "1",
+            "libelle_qualification": random.choice(qualities),
+            "longitude": 2.3522 + random.uniform(-0.01, 0.01),
+            "latitude": 48.8566 + random.uniform(-0.01, 0.01),
+            "grandeur_hydro_elab": "mock_HIXnJ",
+        }
+
+        records.append(record)
+
+    return records
+
