@@ -167,3 +167,66 @@ def generate_mock_api_data(station_code: str, start_date: str, num_days: int = 1
 
     return records
 
+
+
+def fetch_single_station_data(station_code: str, start_date: str, use_mock: bool = True) -> pd.DataFrame:
+    """Fetch all hydrometric data for a single station from mock API (default) or from the real endpoint.
+
+    In production (cursor based pagination strategy):
+    - Fetches max_per_page records per request
+    - Continues until no new data or yesterday's date reached
+    - Stop when: no data returned | last date >= yesterday | page was not full
+    - Handles network errors gracefully
+    """
+    if use_mock:
+        data = generate_mock_api_data(station_code, start_date, num_days=7)
+        page_df = pd.DataFrame(data)
+        page_df["date_obs_elabs"] = pd.to_datetime(page_df["date_obs_elabs"], errors="coerce").dt.normalize()
+        return page_df
+
+
+    else:
+        session = requests.Session()
+        frames = []
+        cursor = start_date
+
+
+        while True:
+            params = {
+                "code_entite": station_code,
+                "grandeur_hydro_elab": api_config.metric, 
+                "date_debut_obs_elab": cursor,
+                "size": api_config.max_per_page
+            }
+            try:
+                response = session.get(api_config.base_url, params=params, timeout=api_config.timeout_seconds)
+                response.raise_for_status()
+
+            except requests.RequestException as e:
+                print(f"Error fetching data for station {station_code}: {e}")
+                break
+
+            data = response.json().get("data", [])
+            if not data:
+                break
+
+
+            page_df = pd.DataFrame(data)
+            page_df["date_obs_elabs"] = pd.to_datetime(page_df["date_obs_elabs"], errors="coerce").dt.normalize()
+            frames.append(page_df)
+
+
+            last_page_date = page_df["date_obs_elabs"].max()
+            yesterday = date.today() - timedelta(days=1)
+
+            if pd.isna(last_page_date) or last_page_date.date() >= yesterday:
+                break
+
+            cursor = (last_page_date + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+
+            if len(data) < api_config.max_per_page:
+                break
+
+    if frames:
+        return pd.concat(frames, ignore_index=True)
+    return pd.DataFrame()
