@@ -230,3 +230,24 @@ def fetch_single_station_data(station_code: str, start_date: str, use_mock: bool
     if frames:
         return pd.concat(frames, ignore_index=True)
     return pd.DataFrame()
+
+
+def fetch_all_data(start_date: str, use_mock: bool = True) -> pd.DataFrame:
+    """Orchestrator: Fetch data for all configured stations. """
+    frames = []
+
+    for station_code in station_config.station_code:
+        print(f"fetching data for station {station_code}")
+        df_station = fetch_single_station_data(station_code, start_date, use_mock=use_mock)
+
+        if not df_station.empty:
+            print(f"Got {len(df_station)} records")
+            frames.append(df_station)
+        
+        else:
+            print("No data")
+
+    if frames:
+        return pd.concat(frames, ignore_index=True)
+    return pd.DataFrame()
+
