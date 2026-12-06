@@ -18,3 +18,39 @@ def convert_to_numeric(df: pd.DataFrame, columns: List[str]) -> pd.DataFrame:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
     return df
+
+
+def auto_convert_coolumns(df: pd.DataFrame) -> pd.DataFrame:
+    """Auto-detect and convert datetime and numeric columns to the correct type"""
+    datatime_cols = []
+    numeric_cols = []
+
+    for col in df.columns:
+        if pd.api.types.is_datetime64_any_dtype(df[col]):
+            continue
+        if pd.api.types.is_numeric_dtype(df[col]):
+            continue
+        if pd.api.types.is_object_dtype(df[col]) or pd.api.types.is_extension_array_dtype(df[col]):
+            sample = df[col].dropna().head(10)
+            if len(sample) == 0:
+                continue
+
+            try:
+                pd.to_datetime(sample, errors="raise", format="mixed")
+                datatime_cols.append(col)
+                continue
+            except (ValueError, TypeError):
+                pass
+
+            try:
+                pd.to_numeric(sample, errors='raise')
+                numeric_cols.append(col)
+                continue
+            except (ValueError, TypeError):
+                pass
+
+    df = convert_to_date(df, datatime_cols)
+    df = convert_to_numeric(df, numeric_cols)
+    return df
+
+
