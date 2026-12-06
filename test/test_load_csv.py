@@ -1,4 +1,4 @@
-from extract import main
+from extract.main import load_csv
 
-df_missing = main.load_csv("/tmp/does_not_exist.csv")
+df_missing = load_csv("/tmp/does_not_exist.csv")
 print(df_missing.empty) 
