@@ -1,4 +1,5 @@
 import pandas as pd
+from extract.main import station_config
 from typing import Optional, List, Dict, Set, Tuple
 
 def convert_to_date(df: pd.DataFrame, columns: List[str]) -> pd.DataFrame:
@@ -54,3 +55,11 @@ def auto_convert_coolumns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def flood_alert(df: pd.DataFrame) -> pd.DataFrame:
+    """Add a computed columns based on raw data"""
+    df = df.copy()
+
+    if "water_level_mm" in df.columns:
+        df["flood_alert"] = df["water_level_mm"] > station_config.flood_thresoshold_mm
+
+    return df
