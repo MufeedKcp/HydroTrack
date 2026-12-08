@@ -93,3 +93,26 @@ def create_dedup_key(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+
+def remove_duplicates(existing: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
+    """Remove rows from 'new' that already exist in 'existing'."""
+    #  Short-circuit: if either is empty, no work to do
+    if existing.empty or new.empty:
+        return new.copy()
+
+
+    # Parse types on both sides for a fair comparison
+    existing_std = auto_convert_coolumns(existing)
+    new_std = auto_convert_coolumns(new)
+
+    # Build the keys
+    existing_keys = set(create_dedup_key(existing_std).dropna())
+    new_keys = create_dedup_key(new_std)
+
+    # Boolean mask: True where the new row is genuinely new
+    mask = ~new_keys .isin(existing_keys)
+
+    # Index back into the ORIGINAL (non-standardized) 'new' to preserve all columns
+    result = new.iloc[new_keys[mask].index].copy()
+
+    return result
