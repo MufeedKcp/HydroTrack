@@ -63,3 +63,33 @@ def flood_alert(df: pd.DataFrame) -> pd.DataFrame:
         df["flood_alert"] = df["water_level_mm"] > station_config.flood_thresoshold_mm
 
     return df
+
+
+def create_dedup_key(df: pd.DataFrame) -> pd.DataFrame:
+    """Create unique deduplication key from station, day, and water level value.
+
+    Key format: "station_code_YYYY-MM-DD_value"
+    Example: "F700000109_2024-01-15_5800.0"
+    """
+    parts = []
+    
+    if "code_station" in df.columns:
+        parts.append(df["code_station"].astype(str))
+
+
+    if "date_obs_elab" in df.columns:
+        parts.append(df["date_obs_elabs"].dt.strftime("%Y-%m-%d"))
+
+
+    if "resultat_obs_elab" in df.columns:
+        parts.append(df["resultat_obs_elab"].astype(str))
+
+
+    if not parts:
+        return pd.Series(index=df, dtype="object")
+
+    return pd.Series(
+        ["_".join(row) for row in zip(*parts)], index=df.index
+    )
+
+
