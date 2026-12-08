@@ -87,3 +87,8 @@ COLUMN_ORDER = [
     "location_code", "longitude", "latitude",
 ]
 
+def order_column(df: pd.DataFrame) -> pd.DataFrame:
+    """Reorder columns to preferred order. """
+    present_col = [c for c in COLUMN_ORDER if c in df.columns]
+    other_col = [c for c in df.columns if c not in present_col]
+    return df[present_col + other_col]
