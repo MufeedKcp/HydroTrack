@@ -1,6 +1,7 @@
 import pandas as pd
 from extract.main import station_config
 from typing import Optional, List, Dict, Set, Tuple
+from schema import rename_to_api_schema, rename_to_english, apply_categorical_mappings, order_column
 
 def convert_to_date(df: pd.DataFrame, columns: List[str]) -> pd.DataFrame:
     """Convert specified columns to pandas datetime type"""
@@ -116,3 +117,35 @@ def remove_duplicates(existing: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame
     result = new.iloc[new_keys[mask].index].copy()
 
     return result
+
+
+
+def post_process(df: pd.DataFrame) -> pd.DataFrame:
+    """Apply all post-processing transformations. """
+
+    if df.empty:
+        return df
+
+    df = df.copy()
+
+    print("  1. Converting types...")
+    df = auto_convert_coolumns(df)
+
+    print("  2. Renaming columns (French → English)...")
+    df = rename_to_english(df)
+
+    print("  3. Mapping categorical values...")
+    df = apply_categorical_mappings(df)
+
+    print("  4. Adding derived columns...")
+    df = flood_alert(df)
+
+    print("  5. Reordering columns...")
+    df = order_column(df)
+
+    print("  6. Sorting and resetting index...")
+    df = df.sort_values(["record_date", "station_code"]).reset_index(drop=True)
+
+
+    return df
+
