@@ -63,8 +63,8 @@ class StationConfig:
 class LoadConfig:
     """Loading dataset configuration"""
     dataset_slug: str = "grimespoint/paris-flood-dataset"
-    input_csv: str = "kaggle/input/datasets/{slug}/paris_flood_dataset.csv"
-    output_dir: Path = field(default_factory=lambda: Path("kaggle/working/kaggle_dataset"))
+    input_csv: str = "cleaned/input/datasets/{slug}/paris_flood_dataset.csv"
+    output_dir: Path = field(default_factory=lambda: Path("cleaned/working/cleaned_dataset"))
     mock_output_dir: Path = field(default_factory=lambda: Path("mock_output"))
     output_filename: str = "paris_flood_dataset.csv"
     mock_output_filename: str = "mock_flood_dataset.csv"
