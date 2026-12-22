@@ -3,7 +3,7 @@ from extract.main import *
 from tranform.main import *
 from load.main import *
 
-def run_etl_pipeline(use_mock: bool = True) -> pd.DataFrames:
+def run_etl_pipeline(use_mock: bool = False) -> pd.DataFrames:
     """Run the complete ETL pipeline: Extract → Transform → Load to CSV"""
 
     # STEP 1: LOAD EXISTING DATA
@@ -73,8 +73,6 @@ def main() -> None:
 
     print("\n[FINAL STEP] Loading into csv file ........")
     save_to_folder()
-
-
 
 
 if __name__ == "__main__":
