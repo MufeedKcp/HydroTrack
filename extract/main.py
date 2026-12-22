@@ -59,8 +59,31 @@ class StationConfig:
     earilest_date: str = "1900-01-01"
 
 
+@dataclass
+class LoadConfig:
+    """Kaggle dataset publishing configuration."""
+    dataset_slug: str = "grimespoint/paris-flood-dataset"
+    input_csv: str = "kaggle/input/datasets/{slug}/paris_flood_dataset.csv"
+    output_dir: Path = field(default_factory=lambda: Path("data/working/cleaned_dataset"))
+    mock_output_dir: Path = field(default_factory=lambda: Path("mock_output"))
+    output_filename: str = "data/working/cleaned_dataset/paris_flood_dataset.csv"
+    mock_output_filename: str = "mock_flood_dataset.csv"
+
+
+    # Computed fields (set in __post_init__)
+    output_csv_path: Path = field(init=False)
+
+    def __post_init__(self):
+        """Compute derived paths after initialization."""
+        self.input_csv = self.input_csv.format(slug=self.dataset_slug)
+        self.output_csv_path = self.output_dir / self.output_filename
+        self.mock_output_filename = self.mock_output_dir / self.mock_output_filename
+
+# Initialize configs - module-level singletons
 api_config = APIConfig()
 station_config = StationConfig()
+loading_config = LoadConfig()
+
 
 
 def load_csv(path: str) -> pd.DataFrame:
@@ -211,11 +234,11 @@ def fetch_single_station_data(station_code: str, start_date: str, use_mock: bool
 
 
             page_df = pd.DataFrame(data)
-            page_df["date_obs_elabs"] = pd.to_datetime(page_df["date_obs_elabs"], errors="coerce").dt.normalize()
+            page_df["date_obs_elab"] = pd.to_datetime(page_df["date_obs_elab"], errors="coerce").dt.normalize()
             frames.append(page_df)
 
 
-            last_page_date = page_df["date_obs_elabs"].max()
+            last_page_date = page_df["date_obs_elab"].max()
             yesterday = date.today() - timedelta(days=1)
 
             if pd.isna(last_page_date) or last_page_date.date() >= yesterday:
