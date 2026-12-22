@@ -1,9 +1,10 @@
 import pandas as pd
 from extract.main import *
 from tranform.main import *
+from tranform.schema import *
 from load.main import *
 
-def run_etl_pipeline(use_mock: bool = False) -> pd.DataFrames:
+def run_etl_pipeline(use_mock: bool = False) -> pd.DataFrame:
     """Run the complete ETL pipeline: Extract → Transform → Load to CSV"""
 
     # STEP 1: LOAD EXISTING DATA
@@ -39,7 +40,7 @@ def run_etl_pipeline(use_mock: bool = False) -> pd.DataFrames:
     
     # STEP 7: EXPORT (LOAD TO CSV)
     create_output_dir(use_mock=use_mock)
-    output_path  = LoadConfig.mock_output_filename if use_mock else LoadConfig.output_csv_path
+    output_path  = LoadConfig.mock_output_filename if use_mock else LoadConfig.output_filename
     processed_records.to_csv(output_path, index=False, sep=",")
 
 
@@ -66,13 +67,11 @@ def main() -> None:
     Exits early if the dataset is already up to date.
     """
 
-    final_dataset = run_etl_pipeline(use_mock=False)
-    final_dataset.to_csv(LoadConfig.output_csv_path, index=False)
-    create_metadata(final_dataset)
+    final_dataset = run_etl_pipeline()
+    final_dataset.to_csv(LoadConfig.output_filename, index=False)
 
 
     print("\n[FINAL STEP] Loading into csv file ........")
-    save_to_folder()
 
 
 if __name__ == "__main__":
