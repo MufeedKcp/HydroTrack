@@ -28,7 +28,7 @@ class APIConfig:
 
     Think of this as the "address book" for the API.
     """
-    use_mock: bool = True
+    use_mock: bool = False
     base_url: str = "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab"
     metric: str = "HIXnJ" # Daily max water level (elaborated observations)
     
