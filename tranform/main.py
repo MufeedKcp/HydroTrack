@@ -1,7 +1,7 @@
 import pandas as pd
 from extract.main import station_config
 from typing import Optional, List, Dict, Set, Tuple
-from schema import rename_to_api_schema, rename_to_english, apply_categorical_mappings, order_column
+from tranform.schema import rename_to_api_schema, rename_to_english, apply_categorical_mappings, order_column
 
 def convert_to_date(df: pd.DataFrame, columns: List[str]) -> pd.DataFrame:
     """Convert specified columns to pandas datetime type"""
