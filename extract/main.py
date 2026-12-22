@@ -59,44 +59,8 @@ class StationConfig:
     earilest_date: str = "1900-01-01"
 
 
-@dataclass
-class LoadConfig:
-    """Loading dataset configuration"""
-    dataset_slug: str = "grimespoint/paris-flood-dataset"
-    input_csv: str = "cleaned/input/datasets/{slug}/paris_flood_dataset.csv"
-    output_dir: Path = field(default_factory=lambda: Path("cleaned/working/cleaned_dataset"))
-    mock_output_dir: Path = field(default_factory=lambda: Path("mock_output"))
-    output_filename: str = "paris_flood_dataset.csv"
-    mock_output_filename: str = "mock_flood_dataset.csv"
-    metadata_filename: str = "dataset-metadata.json"
-
-    # Metadata
-    title: str = "Paris flood dataset"
-    keywords: list = field(default_factory=lambda: [
-        "tabular", "weather and climate", "environment", "europe", "time series analysis"
-    ])
-    geospatial_coverage: str = "Paris, France"
-    update_frequency: str = "Weekly"
-    license_name: str = "CC0-1.0"
-
-    # Computed fields (set in __post_init__)
-    output_csv_path: Path = field(init=False)
-    metadata_path: Path = field(init=False)
-
-
-    def __post__init__(self):
-        """Compute derived paths after initialization"""
-        self.input_csv = self.input_csv.format(slug=self.dataset_slug)
-        self.output_csv_path = self.output_dir / self.output_filename
-        self.metadata_path = self.output_dir / self.metadata_filename
-        self.mock_output_filename = self.mock_output_dir / self.mock_output_filename
-
-
-
-
 api_config = APIConfig()
 station_config = StationConfig()
-loading_config = LoadConfig()
 
 
 def load_csv(path: str) -> pd.DataFrame:
